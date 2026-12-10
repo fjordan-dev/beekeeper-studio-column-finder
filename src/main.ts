@@ -3,6 +3,7 @@ import { getConnectionInfo, openTab, runQuery, setTabTitle } from '@beekeeperstu
 import { buildSearchQuery, isSupportedDb, MAX_RESULTS } from './sql';
 import { buildStructureTabOptions } from './navigation';
 import type { SupportedDb } from './sql';
+import { setLocale, getLocale, translate, translateDOM } from './i18n';
 import './style.css';
 
 interface ColumnHit {
@@ -12,6 +13,7 @@ interface ColumnHit {
   columnType: string;
 }
 
+const langToggle = document.querySelector<HTMLButtonElement>('#lang-toggle')!;
 const input = document.querySelector<HTMLInputElement>('#search')!;
 const rows = document.querySelector<HTMLTableSectionElement>('#rows')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -20,8 +22,15 @@ const connection = document.querySelector<HTMLSpanElement>('#connection')!;
 const refresh = document.querySelector<HTMLButtonElement>('#refresh')!;
 let supportedDatabase: SupportedDb | undefined;
 let databaseName = '';
+let databaseType = '';
 let searchTimer: number | undefined;
 let requestSerial = 0;
+
+function syncLangToggle(): void {
+  const active = getLocale();
+  langToggle.checked = active === 'pt';
+  langToggle.setAttribute('aria-label', translate('switchLanguage'));
+}
 
 function setMessage(message: string, isError = false): void {
   status.textContent = message;
@@ -48,7 +57,7 @@ function render(hits: ColumnHit[], hasMore: boolean): void {
   rows.replaceChildren();
   total.textContent = `${hits.length}${hasMore ? '+' : ''}`;
   if (!hits.length) {
-    showEmpty('Nenhuma coluna encontrada para este termo.');
+    showEmpty(translate('noColumnsFound'));
     return;
   }
 
@@ -62,15 +71,15 @@ function render(hits: ColumnHit[], hasMore: boolean): void {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'open-button';
-    button.textContent = 'Estrutura ↗';
-    button.title = `Abrir estrutura de ${hit.tableName}`;
+    button.textContent = translate('structureButton');
+    button.title = translate('openTableStructure', { table: hit.tableName });
     button.addEventListener('click', async () => {
       try {
         await openTab('tableStructure', buildStructureTabOptions(
           supportedDatabase!, hit.tableName, hit.schemaName, databaseName,
         ));
       } catch (error) {
-        setMessage(`Não foi possível abrir a tabela: ${String(error)}`, true);
+        setMessage(translate('openTableError', { error: String(error) }), true);
       }
     });
     action.append(button);
@@ -81,16 +90,16 @@ async function search(): Promise<void> {
   const currentSerial = ++requestSerial;
   const term = input.value.trim();
   if (!term) {
-    showEmpty('Digite o nome de uma coluna para começar.');
-    setMessage('Digite parte do nome de uma coluna para pesquisar.');
+    showEmpty(translate('enterColumnName'));
+    setMessage(translate('enterToSearch'));
     return;
   }
   if (!supportedDatabase) {
-    setMessage('Esta conexão não é compatível. Use PostgreSQL, MySQL ou MariaDB.', true);
+    setMessage(translate('dbNotSupported', { dbType: databaseType }), true);
     return;
   }
 
-  setMessage('Pesquisando metadados do banco...');
+  setMessage(translate('searchingMetadata'));
   refresh.disabled = true;
   try {
     const response = await runQuery(buildSearchQuery(supportedDatabase, term));
@@ -106,12 +115,18 @@ async function search(): Promise<void> {
     const hasMore = resultRows.length > MAX_RESULTS;
     render(hits, hasMore);
     setMessage(hasMore
-      ? `Mais de ${MAX_RESULTS} correspondências. Refine a pesquisa.`
-      : `${hits.length} coluna(s) encontrada(s). Clique em Estrutura para abrir a tabela.`);
+      ? translate('maxResults', { max: MAX_RESULTS })
+      : translate('resultsFound', { length: hits.length })
+    );
   } catch (error) {
     if (currentSerial !== requestSerial) return;
-    showEmpty('Falha na consulta de metadados.');
-    setMessage(`Erro: ${error instanceof Error ? error.message : String(error)}`, true);
+    showEmpty(translate('metadataFailure'));
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const errorMessage = 
+      rawMessage === 'O termo de pesquisa não pode ser vazio.'
+      ? translate('emptySearchTerm')
+      : rawMessage;
+    setMessage(translate('genericError', { error: errorMessage }), true);
   } finally {
     if (currentSerial === requestSerial) refresh.disabled = false;
   }
@@ -123,6 +138,28 @@ function queueSearch(): void {
   searchTimer = window.setTimeout(() => void search(), 250);
 }
 
+langToggle.addEventListener('change', () => {
+  setLocale(langToggle.checked ? 'pt' : 'en');
+  translateDOM();
+  syncLangToggle();
+
+  if (!supportedDatabase) {
+    if (databaseType) {
+      setMessage(translate('dbNotSupported', { dbType: databaseType }), true);
+    } else {
+      connection.textContent = translate('connectionUnavailable');
+    }
+    return;
+  }
+
+  if (input.value.trim()) {
+    void search();
+  } else {
+    showEmpty(translate('enterColumnName'));
+    setMessage(translate('enterToSearch'));
+  }
+})
+
 input.addEventListener('input', queueSearch);
 refresh.addEventListener('click', () => {
   window.clearTimeout(searchTimer);
@@ -132,24 +169,27 @@ refresh.addEventListener('click', () => {
 async function start(): Promise<void> {
   try {
     const info = await getConnectionInfo();
+    connection.removeAttribute('data-i18n');
     connection.textContent = `${info.connectionName} · ${info.databaseName} · ${info.databaseType}`;
     databaseName = info.databaseName;
     if (isSupportedDb(info.databaseType)) {
       supportedDatabase = info.databaseType;
-      setMessage('Digite parte do nome de uma coluna para pesquisar.');
+      setMessage(translate('enterToSearch'));
     } else {
       input.disabled = true;
       refresh.disabled = true;
-      setMessage(`Conexão ${info.databaseType} ainda não suportada. Use PostgreSQL, MySQL ou MariaDB.`, true);
+      setMessage(translate('dbNotSupported', { dbType: info.databaseType }), true);
     }
     await setTabTitle('Column Finder');
     if (supportedDatabase && input.value.trim()) queueSearch();
   } catch (error) {
-    connection.textContent = 'Conexão indisponível';
+    connection.textContent = translate('connectionUnavailable');
     input.disabled = true;
     refresh.disabled = true;
-    setMessage(`Não foi possível acessar a conexão: ${String(error)}`, true);
+    setMessage(translate('noAccessError', { error: String(error) }), true);
   }
 }
 
+translateDOM();
+syncLangToggle();
 void start();

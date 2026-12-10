@@ -10,6 +10,17 @@ h2 { font-size: 15px; margin: 0; }
 p { margin: 0; }
 .subhead, .status, footer { color: #939aa6; font-size: 13px; }
 .connection { color: #bdb4f5; border: 1px solid #34303c; background: #211c2b; padding: 8px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+.header-actions { display: flex; align-items: center; gap: 8px; max-width: 50%; }
+.header-actions .connection { max-width: none; }
+.seg { display: inline-flex; align-items: center; position: relative; margin-bottom: 0; padding: 3px; background: #211c2b; border: 1px solid #34303c; border-radius: 999px; cursor: pointer; user-select: none; }
+.seg:hover { border-color: #514367; }
+.seg input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+.seg em { position: absolute; top: 3px; left: 3px; width: calc(50% - 3px); height: calc(100% - 6px); background: #853dd8; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.22s; }
+.seg b { position: relative; z-index: 2; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #939aa6; transition: color 0.2s; }
+.seg input:checked ~ em { transform: translateX(100%); }
+.seg input:not(:checked) ~ b:first-of-type,
+.seg input:checked ~ b:last-of-type { color: #ffffff; }
+.seg input:focus-visible ~ em { outline: 2px solid #b17cff; outline-offset: 2px; }
 .search-panel, .results { background: #1a1d21; border: 1px solid #34373c; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
 label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 input { font: inherit; min-width: 0; flex: 1; padding: 13px 16px; color: #f5f5f6; background: #0f1215; border: 1px solid #47444f; border-radius: 8px; outline: none; }

@@ -12,30 +12,75 @@
         <div>
           <span class="eyebrow">BEEKEEPER STUDIO PLUGIN</span>
           <h1>Column Finder</h1>
-          <p class="subhead">Encontre colunas em todas as tabelas e views, sem abrir cada entidade.</p>
+          <p class="subhead" data-i18n="subhead">Encontre colunas em todas as tabelas e views, sem abrir cada entidade.</p>
         </div>
-        <span class="connection" id="connection">Conectando...</span>
+        <div class="header-actions">
+          <span class="connection" id="connection" data-i18n="connecting">Conectando...</span>
+          <label class="seg" data-i18n-title="switchLanguage" title="Switch Language / Mudar Idioma">
+            <input id="lang-toggle" type="checkbox" role="switch" aria-label="Switch language to Portuguese" />
+            <em></em>
+            <b>EN</b>
+            <b>PT</b>
+          </label>
+        </div>
       </header>
 
-      <section class="search-panel" aria-label="Pesquisar colunas">
-        <label for="search">Nome da coluna</label>
+      <section class="search-panel" data-i18n-aria="searchColumnsAria" aria-label="Pesquisar colunas">
+        <label for="search" data-i18n="columnNameLabel">Nome da coluna</label>
         <div class="search-row">
-          <input id="search" type="search" placeholder="Ex.: gcrGuiaCodigo" autocomplete="off" spellcheck="false" maxlength="120" autofocus />
-          <button id="refresh" type="button" title="Repetir busca" aria-label="Atualizar resultados">Atualizar</button>
+          <input 
+            id="search" 
+            type="search" 
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Ex.: gcrGuiaCodigo" 
+            autocomplete="off" 
+            spellcheck="false" 
+            maxlength="120" 
+            autofocus 
+          />
+          <button 
+            id="refresh" 
+            type="button" 
+            data-i18n="refreshButton"
+            data-i18n-title="refreshTitle"
+            data-i18n-aria="refreshAria"
+            title="Repetir busca" 
+            aria-label="Atualizar resultados"
+            >
+              Atualizar
+            </button>
         </div>
-        <p id="status" class="status" role="status">Digite parte do nome de uma coluna para pesquisar.</p>
+        <p id="status" class="status" role="status" data-i18n="initialStatus">Digite parte do nome de uma coluna para pesquisar.</p>
       </section>
 
-      <section class="results" aria-label="Resultados da busca">
-        <div class="results-heading"><h2>Resultados</h2><span id="total">0</span></div>
+      <section class="results" data-i18n-aria="searchResultsAria" aria-label="Resultados da busca">
+        <div class="results-heading">
+          <h2 data-i18n="resultsHeading">Resultados</h2>
+          <span id="total">0</span></div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Schema</th><th>Tabela / View</th><th>Coluna</th><th>Tipo</th><th></th></tr></thead>
-            <tbody id="rows"><tr><td class="empty" colspan="5">Digite o nome de uma coluna para começar.</td></tr></tbody>
+            <thead>
+              <tr>
+                <th data-i18n="colSchema">Schema</th>
+                <th data-i18n="colTableView">Tabela / View</th>
+                <th data-i18n="colColumn">Coluna</th>
+                <th data-i18n="colType">Tipo</th>
+                <th data-i18n="colAction">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td class="empty" colspan="5" data-i18n="initialEmpty">
+                  Digite o nome de uma coluna para começar.
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
-      <footer>Somente leitura · PostgreSQL / MySQL / MariaDB · Até 500 resultados por pesquisa</footer>
+      <footer data-i18n="footerNote">
+        Somente leitura · PostgreSQL / MySQL / MariaDB · Até 500 resultados por pesquisa
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
