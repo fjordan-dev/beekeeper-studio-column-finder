@@ -14,7 +14,9 @@ export function buildStructureTabOptions(
   return {
     table: tableName,
     name: tableName,
-    ...(databaseType === 'postgresql' ? { schema: schemaName } : {}),
+    ...(databaseType === 'postgresql' || databaseType === 'sqlserver'
+      ? { schema: schemaName } 
+      : {}),
     database: databaseName,
   };
 }

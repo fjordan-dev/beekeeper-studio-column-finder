@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "minAppVersion": "5.4.0",
   "manifestVersion": 2,
-  "description": "Find columns across every table and view in the active database. Read-only schema search.",
+  "description": "Find columns across every table and view in the active database. Read-only schema search. (EN | PT)",
   "author": {
     "name": "Vitor Hugo",
     "url": "https://github.com/hugoalves-dev/beekeeper-studio-column-finder"
